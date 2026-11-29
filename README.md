@@ -1,5 +1,7 @@
 # Enbridge Gas Usage Import
 
+![Enbridge logo](custom_components/enbridge_gas/logo.png)
+
 [![Add to Home Assistant][ha-badge]][ha-config]
 
 [ha-badge]: https://my.home-assistant.io/badges/config_flow_start.svg
