@@ -48,13 +48,13 @@ class EnbridgeGasPanel extends HTMLElement {
       </style>
       <section>
         <h1>Import Enbridge Gas history</h1>
-        <p>Download and select the CSV export from Enbridge. Excel files
-        (.xls and .xlsx) are not supported. The file is processed locally by
-        Home Assistant and is not retained.</p>
+        <p>Download and select the CSV export from Enbridge. Excel and XML
+        files are not supported. The file is processed locally by Home
+        Assistant and is not retained.</p>
         <form>
           <input
             type="file"
-            accept=".csv,.xml,text/csv,application/xml,text/xml"
+            accept=".csv,text/csv"
             required>
           <br>
           <button type="submit">Import usage</button>
@@ -79,7 +79,7 @@ class EnbridgeGasPanel extends HTMLElement {
 
     if (!file) {
       status.textContent =
-        "Choose the Enbridge CSV export. Excel files are not supported.";
+        "Choose the Enbridge CSV export. Other formats are not supported.";
       return;
     }
     if (file.size > MAX_FILE_SIZE) {

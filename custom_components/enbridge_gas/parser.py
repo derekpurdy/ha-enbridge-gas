@@ -7,13 +7,9 @@ from decimal import Decimal, InvalidOperation
 from io import StringIO
 import re
 from typing import TypedDict
-import xml.etree.ElementTree as ET
 
 MAX_PERIODS = 2_000
 MAX_STATISTIC_HOURS = 100_000
-XML_UNSAFE_DECLARATION = re.compile(
-    r"<!\s*(?:DOCTYPE|ENTITY)\b", re.IGNORECASE
-)
 
 FIELD_ALIASES = {
     "start": {"billedfrom", "billingfrom", "periodstart", "fromdate"},
@@ -49,16 +45,13 @@ class HourlyStatistic(TypedDict):
 
 
 def parse_export(filename: str, contents: str) -> list[BillingPeriod]:
-    """Parse a supported Enbridge CSV or XML export."""
+    """Parse an Enbridge CSV export."""
     if not contents.strip():
         raise ExportError("The selected file is empty")
     extension = filename.lower().rsplit(".", 1)[-1]
-    if extension == "csv":
-        periods = _parse_csv(contents)
-    elif extension == "xml":
-        periods = _parse_xml(contents)
-    else:
-        raise ExportError("Choose an Enbridge CSV or XML export")
+    if extension != "csv":
+        raise ExportError("Choose the Enbridge CSV export")
+    periods = _parse_csv(contents)
 
     return _validate_periods(periods)
 
@@ -91,51 +84,9 @@ def _parse_csv(contents: str) -> list[BillingPeriod]:
     return periods
 
 
-def _parse_xml(contents: str) -> list[BillingPeriod]:
-    """Read XML records with direct billing-date and consumption fields."""
-    if XML_UNSAFE_DECLARATION.search(contents):
-        raise ExportError(
-            "XML documents with DTD or entity declarations are not allowed"
-        )
-
-    try:
-        root = ET.fromstring(contents)
-    except ET.ParseError as err:
-        raise ExportError("The XML file is not well formed") from err
-
-    candidates = []
-    for node in root.iter():
-        values = {
-            _normalize(child.tag.rsplit("}", 1)[-1]): "".join(
-                child.itertext()
-            ).strip()
-            for child in node
-        }
-        if _has_required_fields(values):
-            candidates.append(values)
-
-    if not candidates:
-        raise ExportError(
-            "XML records must contain Billed From, Billed To, "
-            "and Consumption M3 fields"
-        )
-
-    return [
-        _period_from_values(_resolve_values(values)) for values in candidates
-    ]
-
-
 def _normalize(value: str) -> str:
-    """Normalize a CSV header or XML tag for alias matching."""
+    """Normalize a CSV header for alias matching."""
     return re.sub(r"[^a-z0-9]", "", value.casefold())
-
-
-def _has_required_fields(values: dict[str, object]) -> bool:
-    """Return whether a mapping contains all required bill fields."""
-    return all(
-        any(alias in values for alias in aliases)
-        for aliases in FIELD_ALIASES.values()
-    )
 
 
 def _resolve_fields(headers: dict[str, int]) -> dict[str, int]:
@@ -153,23 +104,6 @@ def _resolve_fields(headers: dict[str, int]) -> dict[str, int]:
             )
         result[field] = match
     return result
-
-
-def _resolve_values(values: dict[str, str]) -> dict[str, str]:
-    """Map XML child tags to the required bill fields."""
-    result = {}
-    for field, aliases in FIELD_ALIASES.items():
-        match = next(
-            (values[alias] for alias in aliases if alias in values),
-            None,
-        )
-        if match is None:
-            raise ExportError(
-                "An XML billing record is missing a required field"
-            )
-        result[field] = match
-    return result
-
 
 def _period_from_values(values: dict[str, str]) -> BillingPeriod:
     """Validate a parsed row and convert it to a billing period."""

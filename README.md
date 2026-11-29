@@ -22,17 +22,15 @@ day-to-day changes.
 ## Features
 
 - Upload an Enbridge invoice CSV from the Home Assistant sidebar.
-- Parse XML records with equivalent billing-date and consumption fields.
 - Import cubic-metre usage as long-term statistics.
 - Keep account number, customer name, and service address out of the
   integration and its stored statistics.
 
-Download the CSV export from Enbridge; do not download the Excel version.
-`.xls` and `.xlsx` files are not supported. CSV imports expect the columns
-`Billed From`, `Billed To`, and `Consumption M3`; header matching ignores
-capitalization, spaces, and punctuation. XML support remains provisional and
-expects records with direct child fields corresponding to those values; no
-Enbridge XML sample was available to verify its exact schema.
+CSV is the only supported import format. Download the CSV export from
+Enbridge; do not download the Excel version. `.xls`, `.xlsx`, and XML files are
+not supported. CSV imports expect the columns `Billed From`, `Billed To`, and
+`Consumption M3`; header matching ignores capitalization, spaces, and
+punctuation.
 
 ## Installation
 

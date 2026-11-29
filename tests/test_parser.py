@@ -28,7 +28,7 @@ parse_export = PARSER_MODULE.parse_export
 
 
 class ParseExportTests(unittest.TestCase):
-    """Verify Enbridge CSV/XML parsing and historical statistics."""
+    """Verify Enbridge CSV parsing and historical statistics."""
 
     def test_parses_enbridge_csv_and_sorts_periods(self):
         """CSV billing rows are parsed regardless of their input order."""
@@ -51,27 +51,18 @@ class ParseExportTests(unittest.TestCase):
             ],
         )
 
-    def test_parses_xml_records(self):
-        """Flat XML invoice fields are mapped to billing periods."""
-        contents = """\
-        <Invoices>
-          <Invoice>
-            <BilledFrom>2026-01-01</BilledFrom>
-            <BilledTo>2026-01-02</BilledTo>
-            <ConsumptionM3>10.5</ConsumptionM3>
-          </Invoice>
-        </Invoices>
-        """
-
-        periods = parse_export("invoice.xml", contents)
-
-        self.assertEqual(periods[0].consumption_m3, Decimal("10.5"))
-
-    def test_rejects_excel_workbooks(self):
-        """Excel workbooks are not supported; Enbridge users should use CSV."""
-        for filename in ("invoice.xls", "invoice.xlsx"):
+    def test_rejects_non_csv_formats(self):
+        """Only CSV exports are supported."""
+        for filename in (
+            "invoice.xls",
+            "invoice.xlsx",
+            "invoice.xml",
+            "invoice.txt",
+        ):
             with self.subTest(filename=filename):
-                with self.assertRaisesRegex(ExportError, "Choose an Enbridge"):
+                with self.assertRaisesRegex(
+                    ExportError, "Choose the Enbridge CSV export"
+                ):
                     parse_export(filename, "not a supported export")
 
     def test_rejects_overlapping_billing_periods(self):
@@ -84,16 +75,6 @@ class ParseExportTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ExportError, "overlap"):
             parse_export("invoice.csv", contents)
-
-    def test_rejects_xml_entity_declarations(self):
-        """XML entity expansion is not accepted in uploaded files."""
-        contents = (
-            '<!DOCTYPE invoice [<!ENTITY usage "10">]>'
-            "<Invoice><BilledFrom>2026-01-01</BilledFrom></Invoice>"
-        )
-
-        with self.assertRaisesRegex(ExportError, "entity declarations"):
-            parse_export("invoice.xml", contents)
 
     def test_hourly_statistics_preserve_period_total(self):
         """The generated hourly profile accumulates to the billed quantity."""

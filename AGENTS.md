@@ -17,8 +17,8 @@ tests are in `tests/`.
 - Validate unsupported or malformed input explicitly. Preserve billing totals
   and clearly describe estimated daily/hourly usage derived from
   billing-period totals.
-- Do not describe XML support as verified without a representative Enbridge
-  XML sample and a corresponding test.
+- CSV is the only supported import format. Instruct Enbridge users to download
+  CSV and reject all other file formats.
 - Update the README when import behavior or supported formats change.
 
 ## Validation
