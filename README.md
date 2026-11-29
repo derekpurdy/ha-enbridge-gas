@@ -21,18 +21,20 @@ day-to-day changes.
 
 ## Features
 
-- Upload an Enbridge invoice CSV from the Home Assistant sidebar.
+- Upload an Enbridge invoice CSV, XLSX, or XML from the Home Assistant sidebar.
 - Parse XML records with equivalent billing-date and consumption fields.
 - Import cubic-metre usage as long-term statistics.
 - Keep account number, customer name, and service address out of the
   integration and its stored statistics.
 
-CSV support targets the Enbridge invoice export columns `Billed From`,
-`Billed To`, and `Consumption M3`. Header matching ignores capitalization,
-spaces, and punctuation. XML support expects records with direct child fields
+CSV and XLSX support expect the columns `Billed From`, `Billed To`, and
+`Consumption M3`; header matching ignores capitalization, spaces, and
+punctuation. The XLSX parser reads the first worksheet containing a matching
+header row. It reconstructs missing row and cell references and inline-string
+markers in memory when they are consistently absent, as found in the supplied
+Enbridge XLSX sample. XML support expects records with direct child fields
 corresponding to those values; no Enbridge XML sample was available to verify
-its exact schema. The supplied `.xlsx` example was blank and spreadsheet files
-are not supported.
+its exact schema.
 
 ## Installation
 
@@ -40,7 +42,8 @@ are not supported.
    Home Assistant Marketplace, then install **Enbridge Gas Usage Import**.
 2. Select the **Add to Home Assistant** button above to open the integration
    setup flow. The integration must be installed first.
-3. Open **Enbridge Gas** in the sidebar and upload the CSV or XML export.
+3. Open **Enbridge Gas** in the sidebar and upload the CSV, XML, or XLSX
+   export.
 4. In the Energy dashboard settings, add
    `enbridge_gas:gas_usage` as a gas source.
 

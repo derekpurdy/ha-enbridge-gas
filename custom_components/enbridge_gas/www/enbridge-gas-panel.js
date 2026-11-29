@@ -48,10 +48,12 @@ class EnbridgeGasPanel extends HTMLElement {
       </style>
       <section>
         <h1>Import Enbridge Gas history</h1>
-        <p>Select an Enbridge CSV or XML billing export. The file is processed
-        locally by Home Assistant and is not retained.</p>
+        <p>Select an Enbridge CSV, XML, or XLSX billing export. The file is
+        processed locally by Home Assistant and is not retained.</p>
         <form>
-          <input type="file" accept=".csv,.xml,text/csv,application/xml,text/xml"
+          <input
+            type="file"
+            accept=".csv,.xml,.xlsx,text/csv,application/xml,text/xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             required>
           <br>
           <button type="submit">Import usage</button>
@@ -75,7 +77,7 @@ class EnbridgeGasPanel extends HTMLElement {
     const file = fileInput.files[0];
 
     if (!file) {
-      status.textContent = "Choose a CSV or XML file.";
+      status.textContent = "Choose a CSV, XML, or XLSX file.";
       return;
     }
     if (file.size > MAX_FILE_SIZE) {
@@ -94,7 +96,9 @@ class EnbridgeGasPanel extends HTMLElement {
         type: "enbridge_gas/import",
         entry_id: this._panel.config.entry_id,
         filename: file.name,
-        contents: await file.text(),
+        contents: file.name.toLowerCase().endsWith(".xlsx")
+          ? await readXlsxAsBase64(file)
+          : await file.text(),
       });
       status.textContent =
         `Imported ${result.periods} billing periods (${result.total_m3} m³). ` +
@@ -106,6 +110,18 @@ class EnbridgeGasPanel extends HTMLElement {
       button.disabled = false;
     }
   }
+}
+
+async function readXlsxAsBase64(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const chunks = [];
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    chunks.push(
+      String.fromCharCode(...bytes.subarray(offset, offset + chunkSize)),
+    );
+  }
+  return btoa(chunks.join(""));
 }
 
 customElements.define("enbridge-gas-panel", EnbridgeGasPanel);
