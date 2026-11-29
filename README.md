@@ -9,6 +9,12 @@
 Import Enbridge Gas invoice history into Home Assistant as an external gas
 statistic that can be selected in the Energy dashboard.
 
+**Data limitation:** Enbridge provides usage totals by billing period
+(typically monthly), not daily meter readings. The integration estimates daily
+usage by spreading each total evenly across the billing-period dates. This is
+useful for viewing longer-term consumption trends, but it cannot show actual
+day-to-day changes.
+
 ## Features
 
 - Upload an Enbridge invoice CSV from the Home Assistant sidebar.
