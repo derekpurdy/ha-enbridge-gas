@@ -1,7 +1,5 @@
 """Import Enbridge Gas billing history into Home Assistant statistics."""
 
-import base64
-import binascii
 from datetime import tzinfo
 from pathlib import Path
 from typing import Any
@@ -90,26 +88,7 @@ async def websocket_import(
         return
 
     contents = msg["contents"]
-    if msg["filename"].lower().endswith(".xlsx"):
-        max_base64_bytes = ((MAX_UPLOAD_BYTES + 2) // 3) * 4
-        if len(contents) > max_base64_bytes:
-            connection.send_error(
-                msg["id"], "file_too_large", "Files must be 2 MB or smaller"
-            )
-            return
-        try:
-            contents = base64.b64decode(contents, validate=True)
-        except (binascii.Error, ValueError):
-            connection.send_error(
-                msg["id"], "invalid_file", "The XLSX file encoding is invalid"
-            )
-            return
-        if len(contents) > MAX_UPLOAD_BYTES:
-            connection.send_error(
-                msg["id"], "file_too_large", "Files must be 2 MB or smaller"
-            )
-            return
-    elif len(contents.encode("utf-8")) > MAX_UPLOAD_BYTES:
+    if len(contents.encode("utf-8")) > MAX_UPLOAD_BYTES:
         connection.send_error(
             msg["id"], "file_too_large", "Files must be 2 MB or smaller"
         )

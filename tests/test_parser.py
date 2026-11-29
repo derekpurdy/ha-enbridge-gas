@@ -3,15 +3,10 @@
 from datetime import date, timezone
 from decimal import Decimal
 import importlib.util
-from io import BytesIO
 from pathlib import Path
-import re
 import sys
 import unittest
 from zoneinfo import ZoneInfo
-from zipfile import ZIP_DEFLATED, ZipFile
-
-from openpyxl import Workbook
 
 PARSER_PATH = (
     Path(__file__).resolve().parents[1]
@@ -32,37 +27,8 @@ build_hourly_statistics = PARSER_MODULE.build_hourly_statistics
 parse_export = PARSER_MODULE.parse_export
 
 
-def _remove_xlsx_row_and_cell_metadata(contents: bytes) -> bytes:
-    """Create a synthetic workbook with malformed worksheet metadata."""
-    row_tag = re.compile(rb"<row\b[^>]*>")
-    cell_tag = re.compile(rb"<c\b[^>]*>")
-    output = BytesIO()
-
-    with ZipFile(BytesIO(contents)) as source, ZipFile(
-        output, "w", ZIP_DEFLATED
-    ) as repaired:
-        for entry in source.infolist():
-            part = source.read(entry.filename)
-            if (
-                entry.filename.startswith("xl/worksheets/")
-                and entry.filename.endswith(".xml")
-            ):
-                part = row_tag.sub(
-                    lambda match: re.sub(rb'\s+r="[^"]+"', b"", match.group()),
-                    part,
-                )
-                part = cell_tag.sub(
-                    lambda match: re.sub(
-                        rb'\s+(?:r|t)="[^"]+"', b"", match.group()
-                    ),
-                    part,
-                )
-            repaired.writestr(entry, part)
-    return output.getvalue()
-
-
 class ParseExportTests(unittest.TestCase):
-    """Verify Enbridge CSV/XML/XLSX parsing and historical statistics."""
+    """Verify Enbridge CSV/XML parsing and historical statistics."""
 
     def test_parses_enbridge_csv_and_sorts_periods(self):
         """CSV billing rows are parsed regardless of their input order."""
@@ -101,46 +67,12 @@ class ParseExportTests(unittest.TestCase):
 
         self.assertEqual(periods[0].consumption_m3, Decimal("10.5"))
 
-    def test_parses_xlsx_with_excel_dates_and_header_offset(self):
-        """XLSX columns are found below a title row and dates are converted."""
-        workbook = Workbook()
-        worksheet = workbook.active
-        worksheet.append(["Enbridge Gas Billing History"])
-        worksheet.append(["Billed From", "Billed To", "Consumption M3"])
-        worksheet.append([date(2026, 1, 1), date(2026, 1, 31), 62.5])
-        content = BytesIO()
-        workbook.save(content)
-
-        periods = parse_export("invoice.xlsx", content.getvalue())
-
-        self.assertEqual(
-            [
-                (period.start, period.end, period.consumption_m3)
-                for period in periods
-            ],
-            [(date(2026, 1, 1), date(2026, 1, 31), Decimal("62.5"))],
-        )
-
-    def test_repairs_xlsx_with_missing_row_and_cell_metadata(self):
-        """Missing row/cell references and inline-string markers are repaired."""
-        workbook = Workbook()
-        worksheet = workbook.active
-        worksheet.append(["Billed From", "Billed To", "Consumption M3"])
-        worksheet.append(["2026-01-01", "2026-01-31", "62.5"])
-        content = BytesIO()
-        workbook.save(content)
-        malformed = _remove_xlsx_row_and_cell_metadata(content.getvalue())
-
-        periods = parse_export("invoice.xlsx", malformed)
-
-        self.assertEqual(periods[0].consumption_m3, Decimal("62.5"))
-        self.assertEqual(periods[0].start, date(2026, 1, 1))
-        self.assertEqual(periods[0].end, date(2026, 1, 31))
-
-    def test_rejects_invalid_xlsx(self):
-        """Malformed workbook data receives a useful validation error."""
-        with self.assertRaisesRegex(ExportError, "valid Excel workbook"):
-            parse_export("invoice.xlsx", b"not an Excel workbook")
+    def test_rejects_excel_workbooks(self):
+        """Excel workbooks are not supported; Enbridge users should use CSV."""
+        for filename in ("invoice.xls", "invoice.xlsx"):
+            with self.subTest(filename=filename):
+                with self.assertRaisesRegex(ExportError, "Choose an Enbridge"):
+                    parse_export(filename, "not a supported export")
 
     def test_rejects_overlapping_billing_periods(self):
         """Overlapping periods cannot silently double-count gas usage."""
