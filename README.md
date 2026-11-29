@@ -21,7 +21,6 @@ day-to-day changes.
 
 ## Features
 
-- Upload an Enbridge invoice CSV from the Home Assistant sidebar.
 - Import cubic-metre usage as long-term statistics.
 - Keep account number, customer name, and service address out of the
   integration and its stored statistics.
@@ -38,8 +37,7 @@ punctuation.
    Home Assistant Marketplace, then install **Enbridge Gas Usage Import**.
 2. Select the **Add to Home Assistant** button above to open the integration
    setup flow. The integration must be installed first.
-3. Open **Enbridge Gas** in the sidebar and upload the CSV export.
-4. In the Energy dashboard settings, add
+3. In the Energy dashboard settings, add
    `enbridge_gas:gas_usage` as a gas source.
 
 The integration requires the Home Assistant Recorder integration to be
@@ -80,7 +78,6 @@ run with Python 3:
 
 ```sh
 python3 -m unittest discover -s tests -v
-node --check custom_components/enbridge_gas/www/enbridge-gas-panel.js
 ```
 
 Tests use synthetic data only. Do not commit real Enbridge exports; invoice

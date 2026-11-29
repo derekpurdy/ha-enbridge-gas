@@ -33,7 +33,6 @@ Run the focused checks after relevant changes:
 
 ```sh
 python3 -m unittest discover -s tests -v
-node --check custom_components/enbridge_gas/www/enbridge-gas-panel.js
 ```
 
 When changing parser behavior, add synthetic tests for valid data and the

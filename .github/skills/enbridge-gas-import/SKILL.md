@@ -32,7 +32,6 @@ historical statistic generation, or the corresponding import documentation.
 
    ```sh
    python3 -m unittest discover -s tests -v
-   node --check custom_components/enbridge_gas/www/enbridge-gas-panel.js
    ```
 
 ## Current format notes

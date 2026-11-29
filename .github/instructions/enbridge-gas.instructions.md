@@ -18,6 +18,4 @@ applyTo: "**/*.py"
   addresses, or real invoice exports.
 - Add focused tests for parser behavior changes and run
   `python3 -m unittest discover -s tests -v`.
-- For frontend changes, run
-  `node --check custom_components/enbridge_gas/www/enbridge-gas-panel.js`.
 - CSV is the only supported upload format. Reject all non-CSV files.

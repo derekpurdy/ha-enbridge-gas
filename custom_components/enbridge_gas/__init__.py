@@ -1,12 +1,10 @@
 """Import Enbridge Gas billing history into Home Assistant statistics."""
 
 from datetime import tzinfo
-from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.components import frontend, panel_custom, websocket_api
-from homeassistant.components.http import StaticPathConfig
+from homeassistant.components import websocket_api
 from homeassistant.components.recorder.models import (
     StatisticMeanType,
     StatisticMetaData,
@@ -14,53 +12,21 @@ from homeassistant.components.recorder.models import (
 from homeassistant.components.recorder.statistics import (
     async_add_external_statistics,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import VolumeConverter
 
-from .const import DOMAIN, PANEL_PATH, STATIC_PATH, STATISTIC_ID
+from .const import DOMAIN, STATISTIC_ID
 from .parser import ExportError, build_hourly_statistics, parse_export
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the import panel and its authenticated WebSocket command."""
+    """Set up the authenticated WebSocket command."""
     websocket_api.async_register_command(hass, websocket_import)
-    await hass.http.async_register_static_paths(
-        [
-            StaticPathConfig(
-                f"{STATIC_PATH}/enbridge-gas-panel.js",
-                str(Path(__file__).parent / "www" / "enbridge-gas-panel.js"),
-                cache_headers=False,
-            )
-        ]
-    )
-    return True
-
-
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Register the admin-only Enbridge upload panel."""
-    await panel_custom.async_register_panel(
-        hass=hass,
-        frontend_url_path=PANEL_PATH,
-        webcomponent_name="enbridge-gas-panel",
-        module_url=f"{STATIC_PATH}/enbridge-gas-panel.js",
-        sidebar_title="Enbridge Gas",
-        sidebar_icon="mdi:fire",
-        require_admin=True,
-        config_panel_domain=DOMAIN,
-        config={"entry_id": entry.entry_id},
-    )
-    return True
-
-
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Remove the upload panel when the integration is unloaded."""
-    frontend.async_remove_panel(hass, PANEL_PATH)
     return True
 
 

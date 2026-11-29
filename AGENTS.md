@@ -27,7 +27,6 @@ Run the relevant checks before finishing:
 
 ```sh
 python3 -m unittest discover -s tests -v
-node --check custom_components/enbridge_gas/www/enbridge-gas-panel.js
 ```
 
 See [Copilot instructions](.github/copilot-instructions.md),
