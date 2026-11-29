@@ -48,8 +48,8 @@ class EnbridgeGasPanel extends HTMLElement {
       </style>
       <section>
         <h1>Import Enbridge Gas history</h1>
-        <p>Download and select the CSV export from Enbridge. Excel and XML
-        files are not supported. The file is processed locally by Home
+        <p>Download and select the CSV export from Enbridge. Excel files are
+        not supported. The file is processed locally by Home
         Assistant and is not retained.</p>
         <form>
           <input
