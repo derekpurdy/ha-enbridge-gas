@@ -7,7 +7,7 @@ description: >-
 
 # Enbridge Gas import skill
 
-Use this skill when changing CSV/XML statement parsing, upload validation,
+Use this skill when changing CSV statement parsing, upload validation,
 historical statistic generation, or the corresponding import documentation.
 
 ## Workflow
@@ -39,9 +39,9 @@ historical statistic generation, or the corresponding import documentation.
 
 - The verified CSV fields are `Billed From`, `Billed To`, and
   `Consumption M3`; matching normalizes case, spaces, and punctuation.
-- XML support is provisional and expects equivalent direct child fields. A
-  real Enbridge XML sample has not yet verified this assumption.
-- `.xlsx` is not supported.
+- CSV is the only supported import format. Instruct users to download CSV
+  from Enbridge; XML, `.xls`, and `.xlsx` files are not supported. Never add
+  user-provided exports or their data to the repository.
 - Enbridge provides billing-period totals, not hourly readings. Hourly values
   are estimated from even daily allocations and must be described as
   estimates.

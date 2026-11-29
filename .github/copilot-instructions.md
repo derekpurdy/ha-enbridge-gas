@@ -22,8 +22,8 @@ the Energy dashboard. The implementation is under
   distributes each period evenly across inclusive local dates and then across
   each date's hours because invoices provide period totals, not interval
   readings. Keep that limitation clear in user-facing documentation.
-- Do not claim verified XML compatibility without a representative Enbridge
-  XML sample and a test for its schema.
+- CSV is the only supported import format. Instruct Enbridge users to download
+  CSV and reject all other file formats.
 - Avoid new runtime dependencies unless Home Assistant does not already
   provide the needed capability.
 

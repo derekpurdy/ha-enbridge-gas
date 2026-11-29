@@ -20,5 +20,4 @@ applyTo: "**/*.py"
   `python3 -m unittest discover -s tests -v`.
 - For frontend changes, run
   `node --check custom_components/enbridge_gas/www/enbridge-gas-panel.js`.
-- Do not claim the XML parser matches Enbridge's actual export until tested
-  against a sanitized representative XML file.
+- CSV is the only supported upload format. Reject all non-CSV files.
