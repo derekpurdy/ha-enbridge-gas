@@ -12,6 +12,7 @@ from homeassistant.components.recorder.models import (
 from homeassistant.components.recorder.statistics import (
     async_add_external_statistics,
 )
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType
@@ -27,6 +28,11 @@ MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the authenticated WebSocket command."""
     websocket_api.async_register_command(hass, websocket_import)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up the Enbridge Gas config entry."""
     return True
 
 
